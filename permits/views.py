@@ -24,7 +24,7 @@ from django.views.decorators.csrf import csrf_exempt
 
 from .models import Photo, Draft, Alert, Area, AuditLog, Counter, Dept, Note, Permit, Person, ResetCode, Setting, Site
 
-BUILD = '2026-11-14 digital-signoff-handover v49 - isolation on demand, no percentage, no top bars'   # keep in sync with BUILD in index.html
+BUILD = '2026-12-11 live-site-map integration v50 (based on permit-to-work-online v49)'   # keep in sync with BUILD in index.html
 ROLES = ['Receiver', 'Issuer', 'Area Owner']   # roles that can be created; the Administrator is created at first start
 PERMIT_TYPES = {'GW': 'General work', 'EX': 'Excavation', 'HW': 'Hot works', 'WH': 'Work at height', 'HO': 'Hot work', 'WO': 'Work at height', 'CS': 'Confined space entry'}
 
@@ -694,6 +694,8 @@ def permit(request):
                 return err(blocked, 409)
         if old and d.get('by') != old.by:
             return err('The original Receiver/creator cannot be changed.', 403)
+        if old_data.get('mapPin') != d.get('mapPin') and p.role != 'Administrator':
+            return err('Only Administrators can update live map coordinates.', 403)
         # Do not allow an approved permit's safety-critical scope to change while retaining its approvals.
         material_fields = ('kind', 'site', 'dept', 'loc', 'date', 'end', 'start', 'finish', 'desc', 'eq', 'ty', 'jr', 'op', 'pp', 'pr', 'gs', 'fw', 'em', 'team', 'name', 'company')
         if old and len(old_data.get('sig') or []) >= 3 and not old_data.get('cx'):
